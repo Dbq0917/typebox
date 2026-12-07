@@ -56,6 +56,7 @@ export { Interface, type TInterface, type TInterfaceDeferred } from './type/acti
 export { KeyOf, type TKeyOf, type TKeyOfDeferred } from './type/action/keyof.ts'
 export { Lowercase, type TLowercase, type TLowercaseDeferred } from './type/action/lowercase.ts'
 export { Mapped, type TMapped, type TMappedDeferred } from './type/action/mapped.ts'
+export { Merge, type TMerge } from './type/action/merge.ts'
 export { Module, type TModule, type TModuleDeferred } from './type/action/module.ts'
 export { NonNullable, type TNonNullable, type TNonNullableDeferred } from './type/action/non_nullable.ts'
 export { Omit, type TOmit, type TOmitDeferred } from './type/action/omit.ts'

@@ -84,15 +84,26 @@ function HasExactRequiredProperties(schema: Schema.XRequired & Schema.XPropertie
   return G.IsEqual(keys.length, schema.required.length)
     && G.Every(keys, 0, (key) => schema.required.includes(key))
 }
-function CanAdditionalPropertiesFast(_context: BuildContext, schema: Schema.XAdditionalProperties, _value: string): schema is Schema.XAdditionalProperties & Schema.XRequired {
+function CanAdditionalPropertiesFast(_context: BuildContext, schema: Schema.XAdditionalProperties, _value: string): schema is Schema.XAdditionalProperties & Schema.XRequired & Schema.XProperties {
   return Schema.IsRequired(schema)
     && Schema.IsProperties(schema)
     && !Schema.IsPatternProperties(schema)
     && G.IsEqual(schema.additionalProperties, false)
     && HasExactRequiredProperties(schema)
 }
-function BuildAdditionalPropertiesFast(_context: BuildContext, schema: Schema.XAdditionalProperties & Schema.XRequired, value: string): string {
-  return E.IsEqual(E.Member(E.Call(E.Member('Object', 'getOwnPropertyNames'), [value]), 'length'), E.Constant(schema.required.length))
+function BuildAdditionalPropertiesFast(_context: BuildContext, schema: Schema.XAdditionalProperties & Schema.XRequired & Schema.XProperties, value: string): string {
+  const [key, index] = [Unique.CreateUnique(), Unique.CreateUnique()]
+  const allowedKeys = `[${G.Keys(schema.properties).map((propertyKey) => JSON.stringify(propertyKey)).join(', ')}]`
+  // Required checks use `key in value`, so required columns may be inherited
+  // from a prototype layer. The additionalProperties:false check only sees own
+  // property names; verify each own key is declared instead of assuming every
+  // required key is an own property.
+  return E.Every(
+    E.Keys(value),
+    E.Constant(0),
+    [key, index],
+    E.Call(E.Member(allowedKeys, 'includes'), [key])
+  )
 }
 // ------------------------------------------------------------------
 // BuildAdditionalPropertiesStandard

@@ -32,7 +32,9 @@
     "turing": "node tasks.ts turing",
     "automata": "node tasks.ts automata",
     "peano": "node tasks.ts peano",
-    "website": "node tasks.ts website"
+    "website": "node tasks.ts website",
+    "ledger": "node task/ledger/cli.ts evaluate --demo",
+    "ledger:test": "node --test test/typebox/runtime/ledger/reconcile.ts"
   },
   "exports": {
     ".": {

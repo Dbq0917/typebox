@@ -202,3 +202,41 @@ Test('Should Coverage 18', () => {
   Assert.IsFalse(Schema.Check(schema, 1))
   Assert.IsFalse(Schema.Errors(schema, 1)[0])
 })
+// ------------------------------------------------------------------
+// Coverage 19: Required columns may be read through a prototype layer.
+// The compiled additionalProperties:false fast path must apply the same
+// accessible-property semantics as the dynamic Check engine.
+// ------------------------------------------------------------------
+Test('Should Coverage 19', () => {
+  const schema = {
+    type: 'object',
+    required: ['id', 'amount'],
+    properties: {
+      id: { type: 'string' },
+      amount: { type: 'number' }
+    },
+    additionalProperties: false
+  }
+  const validator = Schema.Compile(schema)
+  Assert.IsTrue(validator.IsAccelerated())
+
+  const layeredLayer = { amount: 2 }
+  const layered = Object.create(layeredLayer) as Record<string, unknown>
+  layered.id = 'ORD-0001'
+  Assert.IsTrue(Schema.Check(schema, layered))
+  Assert.IsTrue(validator.Check(layered))
+
+  const own = { id: 'ORD-0002', amount: 2 }
+  Assert.IsTrue(Schema.Check(schema, own))
+  Assert.IsTrue(validator.Check(own))
+
+  const extraOwn = { id: 'ORD-0003', amount: 2, unexpected: true }
+  Assert.IsFalse(Schema.Check(schema, extraOwn))
+  Assert.IsFalse(validator.Check(extraOwn))
+
+  const inheritedExtraLayer = { amount: 2, unexpected: true }
+  const inheritedExtra = Object.create(inheritedExtraLayer) as Record<string, unknown>
+  inheritedExtra.id = 'ORD-0004'
+  Assert.IsTrue(Schema.Check(schema, inheritedExtra))
+  Assert.IsTrue(validator.Check(inheritedExtra))
+})
